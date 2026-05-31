@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insekten-Detektiv: Fallakte Leipzig</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Special Elite', monospace;
+            background-color: #292524; /* dark wooden desk feel */
+            background-image: radial-gradient(#44403c 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        
+        .manila-folder {
+            background-color: #f4ebd0;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+            border-left: 12px solid #d4c49d; /* folder binding edge */
+        }
+
+        .paper-card {
+            background-color: #faf8f2;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+            border: 1px solid #d6d3d1;
+        }
+
+        .photo-evidence {
+            background-color: white;
+            padding: 4px;
+            padding-bottom: 12px;
+            box-shadow: 1px 2px 4px rgba(0,0,0,0.2);
+            transform: rotate(-2deg);
+            transition: transform 0.2s;
+        }
+
+        .paper-card:hover .photo-evidence {
+            transform: scale(1.05) rotate(0deg);
+        }
+
+        /* Red stamp effect for solved cases */
+        .stamp {
+            color: #b91c1c;
+            border: 3px solid #b91c1c;
+            transform: rotate(-15deg);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            opacity: 0;
+            position: absolute;
+            top: 10px;
+            right: 40px;
+            pointer-events: none;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+
+        .case-solved {
+            background-color: #e7e5df;
+            opacity: 0.85;
+        }
+
+        .case-solved .stamp {
+            opacity: 0.9;
+            transform: rotate(-5deg) scale(1);
+        }
+
+        .case-solved .insect-name {
+            text-decoration: line-through;
+            color: #57534e;
+        }
+        
+        .case-solved .photo-evidence img {
+            filter: grayscale(80%) sepia(20%);
+        }
+
+        /* Custom Checkbox */
+        .detective-checkbox {
+            appearance: none;
+            background-color: #faf8f2;
+            margin: 0;
+            font: inherit;
+            color: currentColor;
+            width: 1.8em;
+            height: 1.8em;
+            border: 2px solid #78716c;
+            border-radius: 0.15em;
+            display: grid;
+            place-content: center;
+            cursor: pointer;
+        }
+
+        .detective-checkbox::before {
+            content: "X";
+            font-size: 1.5em;
+            color: #b91c1c; /* Red marker cross */
+            transform: scale(0);
+            transition: 120ms transform ease-in-out;
+        }
+
+        .detective-checkbox:checked::before {
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="text-stone-800 p-4 md:p-8 min-h-screen flex justify-center items-start">
+
+    <div class="manila-folder w-full max-w-4xl rounded-r-xl rounded-l-sm overflow-hidden relative mt-4 md:mt-8 mb-10">
+        
+        <!-- Top Secret Label -->
+        <div class="absolute top-4 right-[-40px] bg-red-700 text-white py-1 px-12 rotate-45 text-sm font-bold tracking-widest shadow-md">
+            STRENG GEHEIM
+        </div>
+
+        <!-- Header -->
+        <div class="border-b-4 border-stone-800 border-double p-6 md:p-8 pb-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-4">
+                <div>
+                    <p class="text-stone-500 text-sm tracking-widest mb-1 uppercase">Abteilung für Biodiversität</p>
+                    <h1 class="text-3xl md:text-5xl font-bold text-stone-900 mb-2">🔍 INSEKTEN-DETEKTIV</h1>
+                    <h2 class="text-xl md:text-2xl text-stone-700 uppercase border-b-2 border-stone-400 inline-block">Offizielle Fallakte: Leipzig</h2>
+                </div>
+                <div class="mt-4 md:mt-0 bg-stone-800 text-amber-100 p-3 rounded shadow-inner border border-stone-600 text-center">
+                    <p class="text-xs uppercase tracking-wider mb-1 text-stone-400">Status der Ermittlung</p>
+                    <div class="text-xl font-bold">
+                        Gelöste Fälle: <span id="counter" class="text-amber-400 text-2xl">0</span> / 7
+                    </div>
+                </div>
+            </div>
+            <p class="text-stone-600 max-w-2xl text-sm leading-relaxed mt-4">
+                Ermittler! Ihre Aufgabe ist es, diese 7 bekannten Insekten in den Leipziger Parks aufzuspüren. Identifizieren Sie das Tierchen, markieren Sie die Akte und notieren Sie den Fundort. Viel Erfolg bei der Spurensuche!
+            </p>
+        </div>
+
+        <div class="p-6 md:p-8 pt-6">
+            
+            <!-- Gruppe 1 -->
+            <div class="mb-10">
+                <div class="flex items-center gap-3 mb-4 border-b-2 border-stone-300 pb-2">
+                    <span class="text-3xl">🪲</span>
+                    <h2 class="text-2xl font-bold uppercase tracking-wider">Akte 1: Käfer & Wanzen</h2>
+                </div>
+                <ul class="grid grid-cols-1 md:grid-cols-2 gap-4" id="group-1">
+                    <!-- Items inserted via JS -->
+                </ul>
+            </div>
+
+            <!-- Gruppe 2 -->
+            <div class="mb-10">
+                <div class="flex items-center gap-3 mb-4 border-b-2 border-stone-300 pb-2">
+                    <span class="text-3xl">🐝</span>
+                    <h2 class="text-2xl font-bold uppercase tracking-wider">Akte 2: Bienen, Hummeln & Wespen</h2>
+                </div>
+                <ul class="grid grid-cols-1 md:grid-cols-2 gap-4" id="group-2">
+                    <!-- Items inserted via JS -->
+                </ul>
+            </div>
+
+            <!-- Gruppe 3 -->
+            <div class="mb-6">
+                <div class="flex items-center gap-3 mb-4 border-b-2 border-stone-300 pb-2">
+                    <span class="text-3xl">🦋</span>
+                    <h2 class="text-2xl font-bold uppercase tracking-wider">Akte 3: Schmetterlinge & Fluginsekten</h2>
+                </div>
+                <ul class="grid grid-cols-1 md:grid-cols-2 gap-4" id="group-3">
+                    <!-- Items inserted via JS -->
+                </ul>
+            </div>
+            
+            <!-- Footer Signature -->
+            <div class="mt-12 pt-6 border-t-2 border-stone-300 border-dashed flex justify-between items-end">
+                <div>
+                    <p class="text-sm text-stone-500 mb-2">Unterschrift des leitenden Ermittlers:</p>
+                    <div class="w-48 border-b border-stone-800 h-8"></div>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs text-stone-400">Akte geschlossen am:</p>
+                    <p class="text-sm">___ . ___ . 202__</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal (Lupa para fotos) -->
+    <div id="image-modal" class="fixed inset-0 z-50 hidden bg-stone-900 bg-opacity-90 flex justify-center items-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="relative max-w-3xl max-h-full">
+            <button id="close-modal" class="absolute -top-12 right-0 text-white hover:text-red-500 text-4xl font-bold drop-shadow-md">&times;</button>
+            <img id="modal-image" src="" alt="Vergrößertes Beweisfoto" class="max-w-full max-h-[85vh] object-contain border-8 border-white bg-white rounded-sm shadow-2xl rotate-1">
+        </div>
+    </div>
+
+    <script>
+        const fallbackImg = "https://placehold.co/200x200/e7e5df/57534e?text=Kein+Beweis";
+        
+        const insects = [
+            // Käfer und Wanzen
+            { id: "i1", group: 1, name: "Marienkäfer", img: "Marienkäfer.jfif" },
+            { id: "i2", group: 1, name: "Feuerwanze", img: "Gemeine Feuerwanze.jfif" },
+            
+            // Bienen, Hummeln und Wespen
+            { id: "i3", group: 2, name: "Biene", img: "Westliche Honigbiene.jpg" },
+            { id: "i4", group: 2, name: "Hummel", img: "Hummel.jpg" },
+            { id: "i5", group: 2, name: "Wespe", img: "Vespe.jpg" },
+            
+            // Schmetterlinge und sonstige Fluginsekten
+            { id: "i6", group: 3, name: "Schmetterling", img: "Schmeteling.jpg" },
+            { id: "i7", group: 3, name: "Fliege", img: "fliege.jfif" }
+        ];
+
+        function renderChecklist() {
+            insects.forEach(insect => {
+                const li = document.createElement('li');
+                li.id = `container-${insect.id}`;
+                li.className = "paper-card relative flex items-start p-4 rounded-sm cursor-pointer transition-colors";
+                
+                // Añadido cursor-zoom-in y clase insect-photo a la imagen
+                li.innerHTML = `
+                    <div class="stamp">GEFUNDEN</div>
+                    <div class="flex-shrink-0 mr-4 photo-evidence z-10 hover:z-20">
+                        <img src="${insect.img}" onerror="this.src='${fallbackImg}'" alt="${insect.name}" class="insect-photo w-24 h-24 object-contain object-center bg-stone-100 border border-stone-200 cursor-zoom-in relative z-20" title="Foto vergrößern">
+                    </div>
+                    <div class="flex-grow w-full z-10 pt-1">
+                        <label for="${insect.id}" class="insect-name text-lg font-bold text-stone-800 cursor-pointer block select-none mb-1" id="label-${insect.id}">
+                            ${insect.name}
+                        </label>
+                        <p class="text-xs text-stone-500 mb-2 uppercase tracking-wide">Subjekt ID: #${Math.floor(Math.random() * 9000) + 1000}</p>
+                        
+                        <!-- Location Input -->
+                        <div id="location-container-${insect.id}" class="mt-3 pr-2">
+                            <label class="text-xs text-stone-600 block mb-1 font-bold">» Tatort / Fundort:</label>
+                            <input type="text" id="location-${insect.id}" class="w-full text-sm px-3 py-2 border-b-2 border-stone-400 border-t-0 border-l-0 border-r-0 bg-transparent focus:outline-none focus:border-stone-800 text-stone-800">
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0 pl-2 pt-2 z-10">
+                        <input type="checkbox" id="${insect.id}" class="detective-checkbox">
+                    </div>
+                `;
+                
+                document.getElementById(`group-${insect.group}`).appendChild(li);
+
+                const checkbox = li.querySelector('input[type="checkbox"]');
+                const locationInput = li.querySelector(`#location-${insect.id}`);
+                const photo = li.querySelector('.insect-photo'); // Nueva variable para la foto
+                
+                locationInput.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                });
+
+                // Evitar que al clicar la foto se marque el insecto como encontrado y abrir el modal
+                photo.addEventListener('click', (e) => {
+                    e.stopPropagation(); 
+                    openModal(insect.img, insect.name);
+                });
+
+                li.addEventListener('click', (e) => {
+                    if (e.target !== checkbox && e.target !== locationInput && e.target.tagName !== 'LABEL') {
+                        checkbox.checked = !checkbox.checked;
+                        updateItemState(insect.id, checkbox.checked);
+                    }
+                });
+
+                checkbox.addEventListener('change', (e) => {
+                    updateItemState(insect.id, e.target.checked);
+                });
+            });
+        }
+
+        function updateItemState(id, isChecked) {
+            const container = document.getElementById(`container-${id}`);
+            const locationInput = document.getElementById(`location-${id}`);
+            
+            if (isChecked) {
+                container.classList.add('case-solved');
+                // Small delay to allow CSS transition before focusing
+                setTimeout(() => locationInput.focus(), 50);
+            } else {
+                container.classList.remove('case-solved');
+            }
+            updateCounter();
+        }
+
+        function updateCounter() {
+            const checkedCount = document.querySelectorAll('input[type="checkbox"]:checked').length;
+            document.getElementById('counter').innerText = checkedCount;
+        }
+
+        // Lógica del Modal (Visor de fotos en grande)
+        const modal = document.getElementById('image-modal');
+        const modalImage = document.getElementById('modal-image');
+        const closeModalBtn = document.getElementById('close-modal');
+
+        function openModal(imgSrc, imgAlt) {
+            modalImage.src = imgSrc;
+            modalImage.alt = imgAlt;
+            modal.classList.remove('hidden');
+            // Pequeño retraso para permitir la transición css de opacidad
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.classList.add('opacity-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modalImage.src = '';
+            }, 300); // Esperar a que termine la transición
+        }
+
+        closeModalBtn.addEventListener('click', closeModal);
+        
+        // Cerrar modal al hacer clic en el fondo oscuro
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Initialize application
+        renderChecklist();
+    </script>
+</body>
+</html>
