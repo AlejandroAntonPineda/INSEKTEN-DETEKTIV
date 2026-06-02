@@ -128,9 +128,15 @@
                     </div>
                 </div>
             </div>
-            <p class="text-stone-600 max-w-2xl text-sm leading-relaxed mt-4">
-                Ermittler! Ihre Aufgabe ist es, diese 7 bekannten Insekten in den Leipziger Parks aufzuspüren. Identifizieren Sie das Tierchen, markieren Sie die Akte und notieren Sie den Fundort. Viel Erfolg bei der Spurensuche!
-            </p>
+            
+            <div class="flex items-center justify-between gap-4 mt-4">
+                <p class="text-stone-600 max-w-2xl text-sm leading-relaxed">
+                    Ermittler! Ihre Aufgabe ist es, diese 7 bekannten Insekten in den Leipziger Parks aufzuspüren. Identifizieren Sie das Tierchen, markieren Sie die Akte und notieren Sie den Fundort. Viel Erfolg bei der Spurensuche!
+                </p>
+                <div class="text-6xl hidden sm:block drop-shadow-md pr-4" title="Chef-Ermittler">
+                    🕵️‍♂️
+                </div>
+            </div>
         </div>
 
         <div class="p-6 md:p-8 pt-6">
@@ -214,7 +220,6 @@
                 li.id = `container-${insect.id}`;
                 li.className = "paper-card relative flex items-start p-4 rounded-sm cursor-pointer transition-colors";
                 
-                // Añadido cursor-zoom-in y clase insect-photo a la imagen
                 li.innerHTML = `
                     <div class="stamp">GEFUNDEN</div>
                     <div class="flex-shrink-0 mr-4 photo-evidence z-10 hover:z-20">
@@ -241,7 +246,7 @@
 
                 const checkbox = li.querySelector('input[type="checkbox"]');
                 const locationInput = li.querySelector(`#location-${insect.id}`);
-                const photo = li.querySelector('.insect-photo'); // Nueva variable para la foto
+                const photo = li.querySelector('.insect-photo');
                 
                 locationInput.addEventListener('click', (e) => {
                     e.stopPropagation();
